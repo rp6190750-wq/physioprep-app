@@ -1,0 +1,1408 @@
+import React, { useState } from 'react';
+
+// --- Data Structures ---
+
+// Define the chapters/topics for Biomechanics
+const biomechanicsChapters = [
+    'Chapter 1: Biomechanical Applications',
+    'Chapter 2: Joint Structure and Function',
+    'Chapter 3: Muscle Structure and Function',
+    'Chapter 4: The Vertebral Column',
+    'Chapter 5: The Thorax and Chest Wall',
+    'Chapter 6: The Temporomandibular Joint',
+    'Chapter 7: The Shoulder Complex',
+    'Chapter 8: The Elbow Complex',
+    'Chapter 9: The Wrist and Hand Complex',
+    'Chapter 10: The Hip Complex', // Target for new notes
+    'Chapter 11: The Knee', 
+    'Chapter 12: The Ankle and Foot Complex', 
+    'Chapter 13: Posture', 
+    'Chapter 14: Gait'
+];
+
+// Define the subjects and their associated keywords (topics) for exploration
+const subjectKeywords = {
+    'Electrotherapy': [
+        'Basic Electricity, Light and Sound',
+        'Low Frequency Currents',
+        'Medium Frequency Currents',
+        'High Frequency Currents',
+        'Radiation Therapy',
+        'Laser Therapy',
+        'Superficial Heating Modalities',
+        'Ultrasonic Therapy',
+        'Cryotherapy',
+        'Biofeedback',
+        'Electromyography'
+    ],
+    // UPDATED: Use the detailed chapter headings for Topic Exploration (Keywords)
+    'Biomechanics': biomechanicsChapters,
+    'Exercise Therapy': [
+        'Mechanics', 'Introduction to Exercise Therapy', 'Examinations', 'Goniometry',
+        'Starting and Derived Positions', 'Relaxation', 'Pelvic Tilt', 'Active and Passive Movements',
+        'Relaxed Passive Movement', 'Peripheral Joint Mobilization', 'Stretching',
+        'Functional Re-education Training', 'Suspension Therapy', 'Incoordination (Asynergia)',
+        'Mobility Aids', 'Gait' // The target topic
+    ],
+};
+
+// Define the explicit order of subjects for rendering purposes
+const SUBJECT_ORDER = ['Electrotherapy', 'Biomechanics', 'Exercise Therapy'];
+
+// MCQ Data (Truncated for brevity in this final response, full data remains available)
+const mcqData = {
+    'Electrotherapy': [
+        { section: 'Basic Electricity, Light and Sound', questions: [{ id: 1, q: "Who discovered the Neutron in 1932?", options: ["J.J. Thomson", "Rutherford", "James Chadwick", "Neil Bohr"], correct: "James Chadwick" } /* ...and 199 more */] },
+        { section: 'Low Frequency Currents', questions: [{ id: 20, q: "Faradic type current generally has a pulse duration of:", options: ["0.01 – 0.1 ms", "0.1 – 1 ms", "1 – 10 ms", "100 – 300 ms"], correct: "0.1 – 1 ms" } /* ...and more */] },
+        { section: 'Medium Frequency Currents', questions: [{ id: 39, q: "Medium frequency currents have a frequency range of:", options: ["1 – 100 Hz", "1000 – 10000 Hz", "10000 – 50000 Hz", "> 1 MHz"], correct: "1000 – 10000 Hz" } /* ...and more */] },
+        { section: 'High Frequency Currents', questions: [{ id: 57, q: "The standard frequency for Short Wave Diathermy (SWD) is:", options: ["13.56 MHz", "27.12 MHz", "40.68 MHz", "2450 MHz"], correct: "27.12 MHz" } /* ...and more */] },
+        { section: 'Radiation Therapy', questions: [{ id: 75, q: "Infrared radiations lie beyond which boundary of the visible spectrum?", options: ["Violet", "Red", "Blue", "Green"], correct: "Red" } /* ...and more */] },
+        { section: 'Laser Therapy', questions: [{ id: 93, q: "LASER stands for:", options: ["Light Amplification of Stimulated Emission of Radiation", "Light Association of Simulated Emission of Rays", "Light And Sound Energy Radiation", "Long Amplification of Stimulated Energy Rays"], correct: "Light Amplification of Stimulated Emission of Radiation" } /* ...and more */] },
+        { section: 'Superficial Heating Modalities', questions: [{ id: 111, q: "The melting point of paraffin wax is approximately:", options: ["40 – 44°C", "51 – 55°C", "60 – 70°C", "100°C"], correct: "51 – 55°C" } /* ...and more */] },
+        { section: 'Ultrasonic Therapy', questions: [{ id: 129, q: "Therapeutic ultrasound typically uses frequencies of:", options: ["20 – 20,000 Hz", "0.5 – 5 MHz", "27.12 MHz", "2450 MHz"], correct: "0.5 – 5 MHz" } /* ...and more */] },
+        { section: 'Cryotherapy', questions: [{ id: 147, q: "The Lewis-Hunting reaction refers to:", options: ["Continuous vasoconstriction", "Continuous vasodilatation", "Alternate phases of vasoconstriction and vasodilatation", "Shivering"], correct: "Alternate phases of vasoconstriction and vasodilatation" } /* ...and more */] },
+        { section: 'Biofeedback', questions: [{ id: 165, q: "Biofeedback is defined as providing an individual with information about:", options: ["External environment", "Body functions to gain control over them", "Drug interactions", "Surgical procedures"], correct: "Body functions to gain control over them" } /* ...and more */] },
+        { section: 'Electromyography', questions: [{ id: 183, q: "A motor unit consists of:", options: ["One anterior horn cell, its axon, and all muscle fibers it innervates", "One muscle fiber and a sensory nerve", "A group of muscles", "The spinal cord and brain"], correct: "One anterior horn cell, its axon, and all muscle fibers it innervates" } /* ...and more */] },
+    ],
+    'Biomechanics': [
+        { section: 'Chapter 1: Biomechanical Applications', questions: [{ id: 1, q: "Kinematics is defined as the branch of mechanics that describes the motion of a body: without regard to what?", options: ["Velocity", "Acceleration", "The forces that cause that movement", "The direction of displacement"], correct: "The forces that cause that movement" } /* ...and 199 more */] },
+        { section: 'Chapter 2: Joint Structure and Function', questions: [{ id: 16, q: "Which dictum suggests that the appearance of a structure allows an observer to determine its function?", options: ["Form follows function", "Function determines structure", "Structure precedes function", "Wolff's Law"], correct: "Form follows function" } /* ...and more */] },
+        { section: 'Chapter 3: Muscle Structure and Function', questions: [{ id: 31, q: "What is the functional contractile unit of a muscle fiber?", options: ["Sarcolemma", "Sarcomere", "Myofibril", "Motor unit"], correct: "Sarcomere" } /* ...and more */] },
+        { section: 'Chapter 4: The Vertebral Column', questions: [{ id: 46, q: "How many distinct vertebrae are usually found in the adult vertebral column (excluding sacrum and coccyx)?", options: ["20", "24", "33", "26"], correct: "24" } /* ...and more */] },
+        { section: 'Chapter 5: The Thorax and Chest Wall', questions: [{ id: 61, q: "Which ribs are classified as vertebrosternal or \"true\" ribs?", options: ["Ribs 1-7", "Ribs 8-10", "Ribs 11-12", "Ribs 1-12"], correct: "Ribs 1-7" } /* ...and more */] },
+        { section: 'Chapter 6: The Temporomandibular Joint', questions: [{ id: 71, q: "The articular surfaces of the TMJ are covered with:", options: ["Hyaline cartilage", "Fibrocartilage", "Elastic cartilage", "Periosteum"], correct: "Fibrocartilage" } /* ...and more */] },
+        { section: 'Chapter 7: The Shoulder Complex', questions: [{ id: 81, q: "The shoulder complex is attached to the axial skeleton at which single joint?", options: ["Acromioclavicular", "Glenohumeral", "Sternoclavicular", "Scapulothoracic"], correct: "Sternoclavicular" } /* ...and more */] },
+        { section: 'Chapter 8: The Elbow Complex', questions: [{ id: 96, q: "The elbow joint (humeroulnar and humeroradial) has how many degrees of freedom?", options: ["One", "Two", "Three", "Four"], correct: "One" } /* ...and more */] },
+        { section: 'Chapter 9: The Wrist and Hand Complex', questions: [{ id: 111, q: "The wrist complex is composed of which two compound joints?", options: ["Radioulnar and radiocarpal", "Radiocarpal and midcarpal", "Midcarpal and carpometacarpal", "Radioulnar and carpometacarpal"], correct: "Radiocarpal and midcarpal" } /* ...and more */] },
+        { section: 'Chapter 10: The Hip Complex', questions: [{ id: 126, q: "The acetabulum is formed by the union of which three bones?", options: ["Ilium, ischium, sacrum", "Ilium, ischium, pubis", "Ilium, pubis, femur", "Ischium, pubis, sacrum"], correct: "Ilium, ischium, pubis" } /* ...and more */] },
+        { section: 'Chapter 11: The Knee', questions: [{ id: 141, q: "The tibiofemoral joint is classified as a:", options: ["Simple hinge joint", "Double condyloid joint", "Ball and socket joint", "Saddle joint"], correct: "Double condyloid joint" } /* ...and more */] },
+        { section: 'Chapter 12: The Ankle and Foot Complex', questions: [{ id: 156, q: "The ankle (talocrural) joint has how many degrees of freedom?", options: ["One (dorsiflexion/plantarflexion)", "Two", "Three", "Four"], correct: "One (dorsiflexion/plantarflexion)" } /* ...and more */] },
+        { section: 'Chapter 13: Posture', questions: [{ id: 171, q: "In optimal standing posture, the line of gravity falls:", options: ["Anticipate to the hip joint and anticipate to the knee joint", "Posterior to the hip joint and anticipate to the knee joint", "Posterior to the hip joint and posterior to the knee joint", "Through the hip joint and through the knee joint"], correct: "Posterior to the hip joint and anticipate to the knee joint" } /* ...and more */] },
+        { section: 'Chapter 14: Gait', questions: [{ id: 186, q: "A full gait cycle is defined as:", options: ["Heel strike of one foot to heel strike of the other foot", "Heel strike of one foot to toe-off of the same foot", "Heel strike of one foot to the next heel strike of the same foot", "One minute of walking"], correct: "Heel strike of one foot to the next heel strike of the same foot" } /* ...and more */] },
+    ],
+    'Exercise Therapy': [
+        { section: 'Mechanics', questions: [{ id: 1, q: "Force is defined as that which changes the state of rest or motion of an object. What is its unit of measurement?", options: ["Joule", "Newton", "Watt", "Erg"], correct: "Newton" } /* ...and 199 more */] },
+        { section: 'Introduction to Exercise Therapy', questions: [{ id: 13, q: "Type I muscle fibers are characterized by being:", options: ["White and fast-twitch", "Red and slow-twitch (oxidative)", "Pink and fast-twitch", "Glycolytic"], correct: "Red and slow-twitch (oxidative)" } /* ...and more */] },
+        { section: 'Examinations', questions: [{ id: 25, q: "Measurement of true leg shortening is taken from the ASIS to the:", options: ["Lateral malleolus", "Medial malleolus", "Heel", "Umbilicus"], correct: "Medial malleolus" } /* ...and more */] },
+        { section: 'Goniometry', questions: [{ id: 37, q: "The term Goniometry is derived from Greek words meaning:", options: ["Joint and Measure", "Angle and Measurement", "Bone and Motion", "Range and Angle"], correct: "Angle and Measurement" } /* ...and more */] },
+        { section: 'Starting and Derived Positions', questions: [{ id: 49, q: "Which of the following is NOT one of the five fundamental starting positions?", options: ["Standing", "Sitting", "Prone Lying", "Kneeling"], correct: "Prone Lying" } /* ...and more */] },
+        { section: 'Relaxation', questions: [{ id: 61, q: "General body relaxation is best achieved in which position?", options: ["Standing", "Sitting", "Lying", "Kneeling"], correct: "Lying" } /* ...and more */] },
+        { section: 'Pelvic Tilt', questions: [{ id: 73, q: "The normal lumbosacral angle is approximately:", options: ["10 degrees", "30 degrees", "60 degrees", "90 degrees"], correct: "30 degrees" } /* ...and more */] },
+        { section: 'Active and Passive Movements', questions: [{ id: 85, q: "Active movements are performed by:", options: ["External force", "The patient’s voluntary muscle action", "Mechanical devices only", "Gravity only"], correct: "The patient’s voluntary muscle action" } /* ...and more */] },
+        { section: 'Relaxed Passive Movement', questions: [{ id: 97, q: "Relaxed passive movements are performed:", options: ["Beyond the pain limit", "Within the pain-limited range", "Quickly and jerkily", "With active muscle contraction"], correct: "Within the pain-limited range" } /* ...and more */] },
+        { section: 'Peripheral Joint Mobilization', questions: [{ id: 110, q: "Arthrokinematics refers to movement:", options: ["Of the bone shafts", "At the joint surfaces (Joint play)", "Under voluntary control", "Against gravity"], correct: "At the joint surfaces (Joint play)" } /* ...and more */] },
+        { section: 'Stretching', questions: [{ id: 123, q: "The duration for an effective static stretch is typically:", options: ["1-5 seconds", "15-60 seconds", "5 minutes", "1 hour"], correct: "15-60 seconds" } /* ...and more */] },
+        { section: 'Functional Re-education Training', questions: [{ id: 136, q: "The first milestone of stability in functional re-education is:", options: ["Sitting", "Supine lying", "Standing", "Kneeling"], correct: "Supine lying" } /* ...and more */] },
+        { section: 'Suspension Therapy', questions: [{ id: 149, q: "Suspension therapy works on the principles of friction, pendulum, and:", options: ["Gravity elimination", "Increased resistance", "Compression", "Heat"], correct: "Gravity elimination" } /* ...and more */] },
+        { section: 'Incoordination (Asynergia)', questions: [{ id: 162, q: "Incoordination is defined as:", options: ["Weakness of muscles", "Jerky, inaccurate, non-purposeful movement", "Stiffness of joints", "Loss of sensation"], correct: "Jerky, inaccurate, non-purposeful movement" } /* ...and more */] },
+        { section: 'Mobility Aids', questions: [{ id: 175, q: "Axillary crutches provide approximately what percentage of stability?", options: ["40%", "60%", "80%", "100%"], correct: "80%" } /* ...and more */] },
+        { section: 'Gait', questions: [{ id: 188, q: "The Stance Phase constitutes what percentage of the gait cycle?", options: ["40%", "50%", "60%", "70%"], correct: "60%" } /* ...and more */] },
+    ],
+};
+
+// Detailed Notes Data Structure
+const subjectNotes = {
+    'Biomechanics': {
+        // NEW ENTRY: Detailed notes for the Hip Complex topic
+        'Chapter 10: The Hip Complex': (
+            <div className="text-gray-300 space-y-6 mt-4">
+                <h3 className="text-2xl font-bold text-blue-300">I. Structure of the Hip Joint</h3>
+                <p className="text-lg">
+                    **Type:** Diarthrodial Ball-and-Socket (3 Degrees of Freedom).
+                </p>
+                <p className="text-lg mt-1">
+                    **Primary Function:** Support the weight of the Head, Arms, and Trunk (HAT) in static and dynamic postures.
+                </p>
+                
+                <h4 className="text-xl font-semibold text-white mt-6">A. The Acetabulum (Socket)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Lunate Surface:** The horseshoe-shaped area covered in cartilage (articular surface).</li>
+                    <li>**Acetabular Fossa:** Deep central area (non-articular; contains fat/vessels).</li>
+                    <li>**Labrum:** Fibrocartilage ring.
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Deepens socket.</li>
+                            <li>Maintains negative pressure (vacuum seal) for stability.</li>
+                        </ul>
+                    </li>
+                    <li>**Center Edge Angle:** Measures coverage. &gt;$25^\circ$ is normal.</li>
+                </ul>
+                [Image of the hip joint structure, showing the acetabulum, labrum, and lunate surface]
+
+                <h4 className="text-xl font-semibold text-white mt-6">B. The Femur (Ball)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Angle of Inclination (Frontal Plane):**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Normal: ~$125^\circ$.</li>
+                            <li>Coxa Valga (&gt;$125^\circ$): Vertical neck. Decreases stability; Decreases moment arm for abductors (muscles must work harder).</li>
+                            <li>Coxa Vara (&lt;$125^\circ$): Horizontal neck. Increases stability; Increases shear force on the neck (fracture risk).</li>
+                        </ul>
+                    </li>
+                    <li>**Angle of Torsion (Transverse Plane):**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Normal: $10^\circ$–$20^\circ$ Anteversion.</li>
+                            <li>Excessive Anteversion: Toeing-in gait (pigeon-toed) to restore congruence.</li>
+                            <li>Retroversion: Toeing-out gait.</li>
+                        </ul>
+                    </li>
+                </ul>
+                [Image illustrating coxa valga, coxa vara, excessive femoral anteversion, and retroversion]
+
+                <h4 className="text-xl font-semibold text-white mt-6">C. Capsule & Ligaments</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Iliofemoral (Y Ligament):** Strongest. Resists Extension (allows hanging on ligaments in stance).</li>
+                    <li>**Pubofemoral:** Resists Abduction/Extension.</li>
+                    <li>**Ischiofemoral:** Resists Medial Rotation/Extension.</li>
+                    <li>**Close-Packed Position:** Extension + Slight Abduction + Medial Rotation (Ligaments are tightest here).</li>
+                </ul>
+
+                <h4 className="text-xl font-semibold text-white mt-6">D. Structural Weakness</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Zone of Weakness:** Area in the femoral neck with thin trabeculae. Susceptible to bending forces and fracture in the elderly.</li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">II. Kinematics & Muscle Function</h3>
+                <h4 className="text-xl font-semibold text-white">A. Kinematics</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Femur on Pelvis:** Flex/Ext, Abd/Add, IR/ER.</li>
+                    <li>**Pelvis on Femur (Closed Chain):**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Anterior Tilt: Creates Hip Flexion.</li>
+                            <li>Posterior Tilt: Creates Hip Extension.</li>
+                            <li>Lateral Tilt (Pelvic Drop): If the left hip drops, the right (stance) hip is in Adduction.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h4 className="text-xl font-semibold text-white mt-6">B. Muscle Function</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Flexors:** Iliopsoas (Primary), Rectus Femoris.</li>
+                    <li>**Extensors:** Gluteus Maximus (Primary power), Hamstrings.</li>
+                    <li>**Abductors (Gluteus Medius):** Primary stabilizer.
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>**Function:** Prevents the pelvis from dropping on the swing side during walking.</li>
+                        </ul>
+                    </li>
+                    <li>**Adductors:** Can assist flexion or extension depending on hip position.</li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">III. Hip Joint Forces (Biomechanics of Stance)</h3>
+                <h4 className="text-xl font-semibold text-white">A. Bilateral Stance</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>Line of Gravity falls **Posterior** to the hip joint.</li>
+                    <li>Creates an **Extension Moment**.</li>
+                    <li>Checked by passive tension in the Iliofemoral Ligament (Muscle activity is minimal).</li>
+                </ul>
+
+                <h4 className="text-xl font-semibold text-white mt-6">B. Unilateral Stance (Gait)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Load:** The hip supports HAT + Contralateral Leg ($\approx$ 5/6 of Body Weight).</li>
+                    <li>**Torque:** Gravity creates a large Adduction Torque.</li>
+                    <li>**Counter-Force:** The Abductor Muscles must generate a massive force to keep the pelvis level.</li>
+                    <li>**Total Compression:** $\approx$ 2.5 to 3 times Body Weight.</li>
+                </ul>
+                [Image illustrating forces on the hip joint during single leg stance (unilateral stance)]
+
+
+                <h4 className="text-xl font-semibold text-white mt-6">C. Force Reduction Strategies</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Compensatory Lateral Lean (Trendelenburg Lurch):**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Leaning trunk toward the painful side.</li>
+                            <li>Shortens the Moment Arm of gravity &rarr; Reduces need for Abductor force &rarr; Reduces compression.</li>
+                        </ul>
+                    </li>
+                    <li>**Cane Contralateral (Opposite Hand):**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Most Effective. Creates a long lever arm to assist Abductors.</li>
+                        </ul>
+                    </li>
+                    <li>**Cane Ipsilateral (Same Hand):** Reduces load slightly by offloading weight, but less mechanically efficient than contralateral use.</li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">IV. Pathology</h3>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Femoroacetabular Impingement (FAI):**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>**Cam:** Femoral head is not round (pistol grip); jams into socket.</li>
+                            <li>**Pincer:** Acetabulum covers too much (over-coverage); crushes labrum.</li>
+                        </ul>
+                    </li>
+                    <li>**Osteoarthritis (OA):** Degeneration of cartilage (usually at the superior dome).</li>
+                    <li>**Fracture:** High mortality in elderly; associated with the "Zone of Weakness" in the femoral neck.</li>
+                </ul>
+            </div>
+        ),
+        'Chapter 12: The Ankle and Foot Complex': (
+            <div className="text-gray-300 space-y-6 mt-4">
+                <h3 className="text-2xl font-bold text-blue-300">I. General Structure & Function</h3>
+                <h4 className="text-xl font-semibold text-white">Dual Role:</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Mobility:** Shock absorption, adapting to uneven terrain.</li>
+                    <li>**Stability:** Rigid lever for push-off.</li>
+                </ul>
+                <h4 className="text-xl font-semibold text-white mt-4">Functional Segments:</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Hindfoot:** Talus + Calcaneus.</li>
+                    <li>**Midfoot:** Navicular, Cuboid, Cuneiforms.</li>
+                    <li>**Forefoot:** Metatarsals + Phalanges.</li>
+                </ul>
+                
+
+                <h3 className="text-2xl font-bold text-blue-300">II. Terminology (Motion)</h3>
+                <h4 className="text-xl font-semibold text-white">Triplanar Motion (Oblique Axis):</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Pronation:** Dorsiflexion + Eversion + Abduction.</li>
+                    <li>**Supination:** Plantarflexion + Inversion + Adduction.</li>
+                    <li>**Note:** Pronation makes the foot "loose" (mobile); Supination makes the foot "rigid" (stable).</li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">III. The Ankle (Talocrural) Joint</h3>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Structure:** A hinge joint.
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>**Mortise:** Distal Tibia/Fibula forms an adjustable clamp.</li>
+                            <li>**Talus:** Wedge-shaped (Wider anteriorly).</li>
+                        </ul>
+                    </li>
+                    <li>**Stability:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>**Close-Packed Position (Dorsiflexion):** The wide anterior part of the talus wedges into the mortise &rarr; Max stability.</li>
+                            <li>**Loose-Packed (Plantarflexion):** Narrow posterior part is in the mortise &rarr; Less stable (Most sprains occur here).</li>
+                        </ul>
+                    </li>
+                    <li>**Ligaments:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>**Medial (Deltoid):** Strong; resists Eversion.</li>
+                            <li>**Lateral (ATFL, CFL, PTFL):** Weak; resists Inversion. ATFL (Anterior Talofibular) is the most commonly injured.</li>
+                        </ul>
+                    </li>
+                    <li>**Arthrokinematics (Closed Chain):** Dorsiflexion = Talus **Rolls Anterior** + **Slides Posterior**.</li>
+                </ul>
+                [Image of the talocrural joint showing the talar wedge and the lateral ligaments (ATFL, CFL)]
+
+                <h3 className="text-2xl font-bold text-blue-300">IV. The Subtalar (Talocalcaneal) Joint</h3>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Function:** The "Steering Wheel" of the foot. Converts tibial rotation into foot motion (Mitered Hinge).</li>
+                    <li>**Kinematics (Weight-Bearing/Closed Chain):**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>**Pronation:** Tibial Medial Rotation &rarr; Calcaneal Eversion &rarr; Talar Adduction/Plantarflexion.</li>
+                            <li>**Supination:** Tibial Lateral Rotation &rarr; Calcaneal Inversion &rarr; Talar Abduction/Dorsiflexion.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">V. Transverse Tarsal (Midtarsal) Joint</h3>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Components:** Talonavicular + Calcaneocuboid joints.</li>
+                    <li>**The Locking Mechanism (Key Concept):**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>**During Pronation:** Axes are parallel &rarr; Joint is flexible (Shock absorption).</li>
+                            <li>**During Supination:** Axes cross &rarr; Joint **LOCKS** &rarr; Foot becomes a rigid lever for push-off.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">VI. Plantar Arches & Stability</h3>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Structure:** Medial/Lateral Longitudinal arches + Transverse arch. Talus is the keystone.</li>
+                    <li>**Stabilizers:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>**Spring Ligament:** Primary static support for the medial arch.</li>
+                            <li>**Plantar Aponeurosis (Fascia):** Acts as a tie-rod.</li>
+                        </ul>
+                    </li>
+                    <li>**Windlass Mechanism (Push-off):**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Extension of the big toe (MTP joint) tightens the plantar fascia.</li>
+                            <li>**Result:** The arch rises and rigidifies the foot for push-off.</li>
+                        </ul>
+                    </li>
+                </ul>
+                [Image of the medial longitudinal arch showing the Plantar Fascia (Aponeurosis) and Spring Ligament]
+
+
+                <h3 className="text-2xl font-bold text-blue-300">VII. Musculature (Main Roles)</h3>
+                <h4 className="text-xl font-semibold text-white">A. Posterior (Push-off)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Gastroc/Soleus:** Plantarflexors. **Supinate** the foot to lock it for propulsion.</li>
+                    <li>**Tibialis Posterior:** Decelerates pronation (eccentric control) and supports the arch.</li>
+                </ul>
+
+                <h4 className="text-xl font-semibold text-white mt-4">B. Lateral (Stabilizers)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Peroneus Longus:** Plantarflexes the 1st Ray to stabilize it against the ground for push-off.</li>
+                </ul>
+
+                <h4 className="text-xl font-semibold text-white mt-4">C. Anterior (Shock Absorption)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Tibialis Anterior:** Dorsiflexes the foot. Controls the lowering of the foot at heel strike (prevents "foot slap").</li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">VIII. Pathology</h3>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Pes Planus (Flat Foot):** Excessive pronation (Talar head drops medial/down). "Flexible" if arch reappears on tip-toes.</li>
+                    <li>**Pes Cavus (High Arch):** Rigid, supinated foot. Poor shock absorption.</li>
+                    <li>**Hallux Valgus (Bunions):** Lateral deviation of the big toe; affects windlass mechanism.</li>
+                </ul>
+            </div>
+        ),
+        'Chapter 13: Posture': (
+            <div className="text-gray-300 space-y-6 mt-4">
+                <h3 className="text-2xl font-bold text-blue-300">I. Static and Dynamic Posture</h3>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Static Posture:** Maintenance of body segments in fixed positions (e.g., Standing, Sitting). Inertial forces are minimal.</li>
+                    <li>**Dynamic Posture:** Alignment during movement (e.g., Walking).</li>
+                    <li>**Postural Control:** The ability to keep the Center of Mass (CoM) within the Base of Support (BoS).
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Reactive (Compensatory): Response to external displacement (perturbation).</li>
+                            <li>Proactive (Anticipatory): Adjustments made before a movement (e.g., engaging core before lifting an arm) to stabilize the body.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">II. Biomechanics of Posture</h3>
+                <h4 className="text-xl font-semibold text-white">A. Key Forces</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Line of Gravity (LoG):** The vertical line acting on the CoM. In adults, the CoM is at S2.</li>
+                    <li>**Ground Reaction Force Vector (GRFV):** The force from the ground acting up on the foot.
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Point of Application: Center of Pressure (CoP).</li>
+                            <li>Optimal Stance: LoG and GRFV are coincident (equal and opposite).</li>
+                        </ul>
+                    </li>
+                    <li>**B. Moments of Force (The Balancing Act)**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>**External Moment:** Created by Gravity. (Example: If LoG falls anterior to a joint, gravity tries to move that joint forward.)</li>
+                            <li>**Internal Moment:** Created by Muscles/Ligaments to resist gravity.</li>
+                            <li>**Rule:** The body minimizes energy by keeping the LoG close to joint axes, allowing passive structures (ligaments) to do the work instead of active muscles.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">III. Analysis of Optimal Standing Posture (Lateral View)</h3>
+                
+                <table className="min-w-full divide-y divide-gray-700 bg-gray-700/50 rounded-lg overflow-hidden">
+                    <thead>
+                        <tr className="bg-gray-700 text-gray-400">
+                            <th className="px-4 py-2 text-left text-sm font-medium">Joint</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium">LoG Position (Relative to Axis)</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium">External Moment (Gravity)</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium">Internal Counterforce (Restraint)</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-700">
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Ankle</td>
+                            <td className="px-4 py-2">Anterior to Lateral Malleolus</td>
+                            <td className="px-4 py-2">Dorsiflexion</td>
+                            <td className="px-4 py-2">Soleus (Plantarflexion)</td>
+                        </tr>
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Knee</td>
+                            <td className="px-4 py-2">Anterior to Axis</td>
+                            <td className="px-4 py-2">Extension</td>
+                            <td className="px-4 py-2">Posterior Capsule/Ligaments (Passive)</td>
+                        </tr>
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Hip</td>
+                            <td className="px-4 py-2">Posterior to Axis</td>
+                            <td className="px-4 py-2">Extension</td>
+                            <td className="px-4 py-2">Iliofemoral Ligament (Passive)</td>
+                        </tr>
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Spine</td>
+                            <td className="px-4 py-2">Through L5; Anterior to Thoracic</td>
+                            <td className="px-4 py-2">Lumbar Ext; Thoracic Flex</td>
+                            <td className="px-4 py-2">ALL (Lumbar); Extensor muscles (Thoracic)</td>
+                        </tr>
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Head</td>
+                            <td className="px-4 py-2">Anterior to Ear (Meatus)</td>
+                            <td className="px-4 py-2">Flexion</td>
+                            <td className="px-4 py-2">Ligamentum Nuchae & Neck Extensors</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+
+
+                <h3 className="text-2xl font-bold text-blue-300">IV. Postural Deviations</h3>
+                <h4 className="text-xl font-semibold text-white">A. Foot & Ankle</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Pes Planus (Flat Foot):** Reduced medial arch. Talar head drops medial/inferior.
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>**Feiss Line:** Connects Medial Malleolus &harr; 1st Metatarsal head. If navicular drops below this line &rarr; Pes Planus.</li>
+                        </ul>
+                    </li>
+                    <li>**Pes Cavus:** High arch; reduced shock absorption.</li>
+                    <li>**Toe Deformities:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Claw Toes: MTP Hyperextension + PIP/DIP Flexion.</li>
+                            <li>Hammer Toes: MTP Hyperextension + PIP Flexion + DIP Hyperextension.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h4 className="text-xl font-semibold text-white mt-6">B. Knee</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Flexed Knee Posture:** LoG falls Posterior to axis &rarr; Flexion Moment.
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>**Consequence:** Requires high Quadriceps activity (fatiguing, high joint stress).</li>
+                        </ul>
+                    </li>
+                    <li>**Genu Recurvatum:** Hyperextension. Stresses the posterior capsule.</li>
+                    <li>**Genu Valgum:** "Knock-knees" (Angle &gt; $185^\circ$). Compresses lateral compartment.</li>
+                    <li>**Genu Varum:** "Bowlegs" (Angle &lt; $175^\circ$). Compresses medial compartment.</li>
+                </ul>
+                [Image of normal physiological valgus, genu valgum, and genu varum of the knee]
+
+
+                <h4 className="text-xl font-semibold text-white mt-6">C. Vertebral Column</h4>
+                
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Lordosis:** Excessive anterior curve (Lumbar). Increases posterior facet compression.</li>
+                    <li>**Kyphosis:** Excessive posterior curve (Thoracic). Increases anterior body compression.</li>
+                    <li>**Dowager’s Hump:** Caused by osteoporotic wedge fractures.</li>
+                    <li>**Scoliosis:** Lateral curvature + Rotation.
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Structural: Vertebral bodies rotate toward the convexity.</li>
+                        </ul>
+                    </li>
+                    <li>**Forward Head Posture (FHP):**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Lower C-spine flexes; Upper C-spine extends (to keep eyes level).</li>
+                            <li>**Result:** Increased external flexion moment requires constant Extensor Muscle contraction (tension headaches).</li>
+                        </ul>
+                    </li>
+                </ul>
+                
+
+
+                <h3 className="text-2xl font-bold text-blue-300">V. Sitting Posture</h3>
+                <h4 className="text-xl font-semibold text-white">A. Active vs. Slumped</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Active Erect:** High muscle activity (Multifidus/Erector Spinae).</li>
+                    <li>**Slumped:** Low muscle activity (hanging on ligaments) but high stress on posterior passive structures (Disc annulus).</li>
+                </ul>
+
+                <h4 className="text-xl font-semibold text-white mt-6">B. Pressures</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Disc Pressure:** Kyphotic (slumped) sitting &gt; Lordotic (erect) sitting.</li>
+                    <li>**Interface Pressure:** Highest at Ischial Tuberosities.</li>
+                    <li>**Relief:** Leaning forward/laterally or reclining reduces pressure significantly (critical for wheelchair users).</li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">VI. Developmental & Age Factors</h3>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Children:** Higher CoM (T12) = Less stable. By age 7–10, responses match adults.</li>
+                    <li>**Pregnancy:** CoM shifts Anteriorly. Compensation: Increased Lordosis + Protraction.</li>
+                    <li>**Elderly:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Alignment: Increased Kyphosis (stooped).</li>
+                            <li>Control: Use **Stepping Strategy** (taking steps) instead of Ankle Strategy for small bumps.</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        ),
+        'Chapter 11: The Knee': (
+            <div className="text-gray-300 space-y-6 mt-4">
+                <h3 className="text-2xl font-bold text-blue-300">I. Tibiofemoral Joint Structure</h3>
+                
+                <h4 className="text-xl font-semibold text-white">A. Articular Alignment</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Femur:** Medial condyle is larger and projects further distally to keep the femur horizontal.</li>
+                    <li>**Tibia:** Medial plateau is longer; both plateaus slope posteriorly ($7^\circ$–$10^\circ$) to aid flexion.</li>
+                    <li>**Physiological Valgus:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Normal angle between femur and tibia is $170^\circ$–$175^\circ$.</li>
+                            <li>Genu Valgum (Knock-knees): Angle &lt; $165^\circ$ (Lateral compression).</li>
+                            <li>Genu Varum (Bowlegs): Angle &gt; $180^\circ$ (Medial compression).</li>
+                        </ul>
+                    </li>
+                    <li>**Load Distribution (Unilateral Stance):** Force shifts medially (Ground reaction force passes medial to the knee).</li>
+                </ul>
+                
+
+                <h4 className="text-xl font-semibold text-white mt-6">B. The Menisci</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Function:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Deepen the flat tibial plateaus (Congruence).</li>
+                            <li>Distribute weight (transmit 50%–70% of load).</li>
+                            <li>Reduce friction.</li>
+                        </ul>
+                    </li>
+                    <li>**Anatomy:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Medial: C-shaped, firmly attached (less mobile), prone to injury.</li>
+                            <li>Lateral: O-shaped, loose attachment (more mobile).</li>
+                        </ul>
+                    </li>
+                    <li>**Vascularity (Healing Potential):**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Red Zone (Outer 1/3): Vascularized; potential to heal.</li>
+                            <li>White Zone (Inner 2/3): Avascular; relies on diffusion; poor healing.</li>
+                        </ul>
+                    </li>
+                </ul>
+                
+
+                <h4 className="text-xl font-semibold text-white mt-6">C. Ligaments & Capsule</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Capsule:** Encloses the joint but excludes the ACL/PCL (they are intracapsular but extrasynovial).</li>
+                    <li>**Collateral Ligaments:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>MCL: Resists Valgus stress. Deep fibers attach to the medial meniscus.</li>
+                            <li>LCL: Resists Varus stress.</li>
+                        </ul>
+                    </li>
+                    <li>**Cruciate Ligaments:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>ACL: Resists Anterior Translation of tibia.</li>
+                            <li>PCL: Resists Posterior Translation of tibia. Shorter and stronger than ACL.</li>
+                        </ul>
+                    </li>
+                </ul>
+                [Image of the ligaments of the knee, including ACL, PCL, MCL, and LCL]
+
+                <h3 className="text-2xl font-bold text-blue-300">II. Tibiofemoral Kinematics</h3>
+                
+                <h4 className="text-xl font-semibold text-white">A. Roll and Glide Mechanism (Arthrokinematics)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>To allow flexion without the femur rolling off the tibia: The femur **Rolls Posteriorly** and simultaneously **Slides Anteriorly**.</li>
+                    <li>**Note:** The menisci distort posteriorly to follow the roll, assisted by the Semimembranosus and Popliteus.</li>
+                </ul>
+
+                <h4 className="text-xl font-semibold text-white mt-6">B. The Screw-Home Mechanism (Locking)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Definition:** The automatic rotation that occurs during the last $30^\circ$ of extension to lock the knee for stability.</li>
+                    <li>**Mechanism:** The medial condyle is longer than the lateral. Once the lateral condyle finishes its track, the medial side continues gliding.</li>
+                    <li>**Motion:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Open Chain (Tibia moving): Tibia rotates **Laterally** (External Rotation).</li>
+                            <li>Closed Chain (Femur moving): Femur rotates **Medially** (Internal Rotation).</li>
+                        </ul>
+                    </li>
+                    <li>**Unlocking:** Requires the Popliteus muscle to rotate the tibia medially (or femur laterally).</li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">III. The Patellofemoral Joint (PFJ)</h3>
+                
+                <h4 className="text-xl font-semibold text-white">A. Function & Structure</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Anatomic Pulley:** The patella pushes the quad tendon away from the joint axis, increasing the moment arm (leverage) of the quadriceps.</li>
+                    <li>**Contact Patterns:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Full Extension: Minimal contact (Inferior pole only).</li>
+                            <li>Flexion ($10^\circ$–$90^\circ$): Contact area increases and moves superiorly.</li>
+                            <li>Deep Flexion ($135^\circ$): The "Odd Facet" contacts the medial femoral condyle.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h4 className="text-xl font-semibold text-white mt-6">B. Stability (Tracking)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Q-Angle:** Angle between Quadriceps pull and Patellar tendon pull.
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Normal: $10^\circ$–$15^\circ$.</li>
+                            <li>High Q-Angle: Creates a Lateral Bowstringing force &rarr; Lateral subluxation/dislocation.</li>
+                        </ul>
+                    </li>
+                    <li>**Stabilizers:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Dynamic: VMO (Vastus Medialis Obliquus).</li>
+                            <li>Static: Medial Retinaculum and the prominence of the Lateral Femoral Condyle (buttress).</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h4 className="text-xl font-semibold text-white mt-6">C. Joint Reaction Forces (Clinical Critical)</h4>
+                <p className="text-sm text-gray-400 italic mb-2">
+                    Understanding when stress is highest helps in prescribing safe exercises.
+                </p>
+                <table className="min-w-full divide-y divide-gray-700 bg-gray-700/50 rounded-lg overflow-hidden">
+                    <thead>
+                        <tr className="bg-gray-700 text-gray-400">
+                            <th className="px-4 py-2 text-left text-sm font-medium">Exercise Type</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium">Lowest Stress</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium">Highest Stress</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-700">
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Open Chain (e.g., Leg ext)</td>
+                            <td className="px-4 py-2">$90^\circ$ Flexion</td>
+                            <td className="px-4 py-2">$0^\circ$–$30^\circ$ Extension</td>
+                        </tr>
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Closed Chain (e.g., Squat)</td>
+                            <td className="px-4 py-2">$0^\circ$–$45^\circ$ Extension</td>
+                            <td className="px-4 py-2">$90^\circ$ Flexion</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p className="text-sm text-yellow-300 mt-2">
+                    **Clinical Application:** Avoid full extension in open-chain exercises for PFJ pain; avoid deep squats in closed-chain exercises for PFJ pain.
+                </p>
+
+                <h3 className="text-2xl font-bold text-blue-300">IV. Pathology Overview</h3>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**ACL Injury:** Mechanism usually involves non-contact deceleration + rotation.</li>
+                    <li>**Meniscectomy:** Removal of meniscus decreases contact area &rarr; Increases pressure &rarr; Early OA.</li>
+                    <li>**Patellofemoral Pain Syndrome (PFPS):** Caused by maltracking (High Q-angle, weak VMO, tight IT Band).</li>
+                    <li>**Osteoarthritis (OA):**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Varus Deformity &rarr; Medial Compartment OA.</li>
+                            <li>Valgus Deformity &rarr; Lateral Compartment OA.</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        ),
+        'Chapter 14: Gait': (
+            <div className="text-gray-300 space-y-6 mt-4">
+                <h3 className="text-2xl font-bold text-blue-300">I. Overview of Gait</h3>
+                <p className="text-lg">
+                    **Definition:** Translatory progression produced by coordinated rotation of body segments. 
+                </p>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <span className="font-semibold text-white">5 Major Tasks:</span>
+                    <li>Support: Prevent collapse (carrying Head, Arms, Trunk - HAT).</li>
+                    <li>Balance: Maintain upright posture.</li>
+                    <li>Foot Trajectory: Clearance (Swing) and Gentle Landing.</li>
+                    <li>Energy Generation: Maintain forward velocity.</li>
+                    <li>Shock Absorption: Deceleration and stability.</li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">II. The Gait Cycle</h3>
+                <p>
+                    **Definition:** One cycle = Heel strike of one foot &rarr; Next heel strike of same foot.
+                </p>
+                
+                <div className="grid grid-cols-2 gap-4 ml-4">
+                    <div>
+                        <h4 className="font-semibold text-white">Stance Phase (60%):</h4>
+                        <ul className="list-disc list-inside ml-4 text-sm text-gray-400">
+                            <li>Initial Contact</li>
+                            <li>Loading</li>
+                            <li>Midstance</li>
+                            <li>Heel-off</li>
+                            <li>Toe-off</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 className="font-semibold text-white">Swing Phase (40%):</h4>
+                        <ul className="list-disc list-inside ml-4 text-sm text-gray-400">
+                            <li>Acceleration</li>
+                            <li>Midswing</li>
+                            <li>Deceleration</li>
+                            <li>Double Support (20-22%): Both feet on ground. (Disappears in Running)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 className="text-2xl font-bold text-blue-300">III. Terminology</h3>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>Stride Length: Heel strike (R) &rarr; Heel strike (R).</li>
+                    <li>Step Length: Heel strike (R) &rarr; Heel strike (L).</li>
+                    <li>Cadence: Steps per minute (Normal: 110–120).</li>
+                    <li>Velocity: Speed (Normal: 1.2–1.4 m/s).</li>
+                    <li>Step Width (BoS): Lateral distance between heels.</li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">IV. Characteristics of Normal Gait</h3>
+                
+                <h4 className="text-xl font-semibold text-white">A. Joint Kinematics (Sagittal Plane)</h4>
+                <table className="min-w-full divide-y divide-gray-700 bg-gray-700/50 rounded-lg overflow-hidden">
+                    <thead>
+                        <tr className="bg-gray-700 text-gray-400">
+                            <th className="px-4 py-2 text-left text-sm font-medium">Joint</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium">Initial Contact</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium">Midstance</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium">Swing</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-700">
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Hip</td>
+                            <td className="px-4 py-2">20–30° Flexion</td>
+                            <td className="px-4 py-2">Extension</td>
+                            <td className="px-4 py-2">Flexion (Advance limb)</td>
+                        </tr>
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Knee</td>
+                            <td className="px-4 py-2">Full Extension</td>
+                            <td className="px-4 py-2">Extension</td>
+                            <td className="px-4 py-2">60° Flexion (Clearance)</td>
+                        </tr>
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Ankle</td>
+                            <td className="px-4 py-2">Neutral ($0^\circ$)</td>
+                            <td className="px-4 py-2">Dorsiflexion</td>
+                            <td className="px-4 py-2">Neutral (Clearance)</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h4 className="text-xl font-semibold text-white mt-6">B. Kinetics (Power Generation)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>A2-S (Push-off): Ankle Plantarflexors (Gastroc/Soleus) generate 66% of walking energy.</li>
+                    <li>H1-S (Initial): Hip Extensors (Glute/Hamstrings) generate power to stabilize.</li>
+                    <li>H3-S (Pull-off): Hip Flexors pull leg into swing.</li>
+                </ul>
+
+                <h4 className="text-xl font-semibold text-white mt-6">C. Muscle Activity (EMG)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-2">
+                    <li>**Tibialis Anterior:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Contact: Eccentric (lowers foot gently). Weakness = Foot Slap.</li>
+                            <li>Swing: Concentric (clears toes). Weakness = Drop Foot.</li>
+                        </ul>
+                    </li>
+                    <li>**Gastroc/Soleus:** Stance: Eccentric (controls tibia) &rarr; Concentric (Push-off).</li>
+                    <li>**Gluteus Medius:** Stance: Stabilizes pelvis. Weakness = Trendelenburg Gait.</li>
+                    <li>**Hamstrings:** Late Swing: Eccentric (decelerates leg).</li>
+                </ul>
+                
+                <h3 className="text-2xl font-bold text-blue-300">V. Variations & Abnormalities</h3>
+                
+                <h4 className="text-xl font-semibold text-white">A. Running</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Float Phase:** Neither foot touches ground.</li>
+                    <li>**Forces:** GRF increases to $2.5 \times$ Body Weight.</li>
+                    <li>**ROM:** Requires more Hip/Knee flexion.</li>
+                </ul>
+                
+                <h4 className="text-xl font-semibold text-white mt-6">B. Age Effects</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Children:** Wide base, high cadence, no heel strike (flat foot) until mature (age 7).</li>
+                    <li>**Elderly:** Shorter stride, slower velocity. Distal-to-Proximal Shift: Reduced ankle push-off &rarr; increased reliance on Hip Flexors.</li>
+                </ul>
+                
+                <h4 className="text-xl font-semibold text-white mt-6">C. Pathological Gait Patterns</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>Antalgic: Pain avoidance (Short stance time on painful leg).</li>
+                    <li>Trendelenburg: Pelvic drop on swing side due to weak stance side Abductors.</li>
+                    <span className="font-semibold text-white mt-2 block">Compensations for Clearance (e.g., Drop Foot):</span>
+                    <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                        <li>Circumduction: Swinging leg out.</li>
+                        <li>Hip Hiking: Lifting pelvis.</li>
+                        <li>Vaulting: Rising on toe of stance leg.</li>
+                    </ul>
+                </ul>
+                
+            </div>
+        ),
+    },
+    'Exercise Therapy': {
+        // Detailed notes for the Gait topic (retained for redundancy and existing link)
+        'Gait': (
+            <div className="text-gray-300 space-y-6 mt-4">
+                <h3 className="text-2xl font-bold text-blue-300">I. Overview of Gait</h3>
+                <p className="text-lg">
+                    **Definition:** Translatory progression produced by coordinated rotation of body segments. 
+                </p>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <span className="font-semibold text-white">5 Major Tasks:</span>
+                    <li>Support: Prevent collapse (carrying Head, Arms, Trunk - HAT).</li>
+                    <li>Balance: Maintain upright posture.</li>
+                    <li>Foot Trajectory: Clearance (Swing) and Gentle Landing.</li>
+                    <li>Energy Generation: Maintain forward velocity.</li>
+                    <li>Shock Absorption: Deceleration and stability.</li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">II. The Gait Cycle</h3>
+                <p>
+                    **Definition:** One cycle = Heel strike of one foot &rarr; Next heel strike of same foot.
+                </p>
+                
+                <div className="grid grid-cols-2 gap-4 ml-4">
+                    <div>
+                        <h4 className="font-semibold text-white">Stance Phase (60%):</h4>
+                        <ul className="list-disc list-inside ml-4 text-sm text-gray-400">
+                            <li>Initial Contact</li>
+                            <li>Loading</li>
+                            <li>Midstance</li>
+                            <li>Heel-off</li>
+                            <li>Toe-off</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 className="font-semibold text-white">Swing Phase (40%):</h4>
+                        <ul className="list-disc list-inside ml-4 text-sm text-gray-400">
+                            <li>Acceleration</li>
+                            <li>Midswing</li>
+                            <li>Deceleration</li>
+                            <li>Double Support (20-22%): Both feet on ground. (Disappears in Running)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 className="text-2xl font-bold text-blue-300">III. Terminology</h3>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>Stride Length: Heel strike (R) &rarr; Heel strike (R).</li>
+                    <li>Step Length: Heel strike (R) &rarr; Heel strike (L).</li>
+                    <li>Cadence: Steps per minute (Normal: 110–120).</li>
+                    <li>Velocity: Speed (Normal: 1.2–1.4 m/s).</li>
+                    <li>Step Width (BoS): Lateral distance between heels.</li>
+                </ul>
+
+                <h3 className="text-2xl font-bold text-blue-300">IV. Characteristics of Normal Gait</h3>
+                
+                <h4 className="text-xl font-semibold text-white">A. Joint Kinematics (Sagittal Plane)</h4>
+                <table className="min-w-full divide-y divide-gray-700 bg-gray-700/50 rounded-lg overflow-hidden">
+                    <thead>
+                        <tr className="bg-gray-700 text-gray-400">
+                            <th className="px-4 py-2 text-left text-sm font-medium">Joint</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium">Initial Contact</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium">Midstance</th>
+                            <th className="px-4 py-2 text-left text-sm font-medium">Swing</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-700">
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Hip</td>
+                            <td className="px-4 py-2">20–30° Flexion</td>
+                            <td className="px-4 py-2">Extension</td>
+                            <td className="px-4 py-2">Flexion (Advance limb)</td>
+                        </tr>
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Knee</td>
+                            <td className="px-4 py-2">Full Extension</td>
+                            <td className="px-4 py-2">Extension</td>
+                            <td className="px-4 py-2">60° Flexion (Clearance)</td>
+                        </tr>
+                        <tr>
+                            <td className="px-4 py-2 font-semibold">Ankle</td>
+                            <td className="px-4 py-2">Neutral ($0^\circ$)</td>
+                            <td className="px-4 py-2">Dorsiflexion</td>
+                            <td className="px-4 py-2">Neutral (Clearance)</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h4 className="text-xl font-semibold text-white mt-6">B. Kinetics (Power Generation)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>A2-S (Push-off): Ankle Plantarflexors (Gastroc/Soleus) generate 66% of walking energy.</li>
+                    <li>H1-S (Initial): Hip Extensors (Glute/Hamstrings) generate power to stabilize.</li>
+                    <li>H3-S (Pull-off): Hip Flexors pull leg into swing.</li>
+                </ul>
+
+                <h4 className="text-xl font-semibold text-white mt-6">C. Muscle Activity (EMG)</h4>
+                <ul className="list-disc list-inside ml-4 space-y-2">
+                    <li>**Tibialis Anterior:**
+                        <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                            <li>Contact: Eccentric (lowers foot gently). Weakness = Foot Slap.</li>
+                            <li>Swing: Concentric (clears toes). Weakness = Drop Foot.</li>
+                        </ul>
+                    </li>
+                    <li>**Gastroc/Soleus:** Stance: Eccentric (controls tibia) &rarr; Concentric (Push-off).</li>
+                    <li>**Gluteus Medius:** Stance: Stabilizes pelvis. Weakness = Trendelenburg Gait.</li>
+                    <li>**Hamstrings:** Late Swing: Eccentric (decelerates leg).</li>
+                </ul>
+                
+                <h3 className="text-2xl font-bold text-blue-300">V. Variations & Abnormalities</h3>
+                
+                <h4 className="text-xl font-semibold text-white">A. Running</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Float Phase:** Neither foot touches ground.</li>
+                    <li>**Forces:** GRF increases to $2.5 \times$ Body Weight.</li>
+                    <li>**ROM:** Requires more Hip/Knee flexion.</li>
+                </ul>
+                
+                <h4 className="text-xl font-semibold text-white mt-6">B. Age Effects</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>**Children:** Wide base, high cadence, no heel strike (flat foot) until mature (age 7).</li>
+                    <li>**Elderly:** Shorter stride, slower velocity. Distal-to-Proximal Shift: Reduced ankle push-off &rarr; increased reliance on Hip Flexors.</li>
+                </ul>
+                
+                <h4 className="text-xl font-semibold text-white mt-6">C. Pathological Gait Patterns</h4>
+                <ul className="list-disc list-inside ml-4 space-y-1">
+                    <li>Antalgic: Pain avoidance (Short stance time on painful leg).</li>
+                    <li>Trendelenburg: Pelvic drop on swing side due to weak stance side Abductors.</li>
+                    <span className="font-semibold text-white mt-2 block">Compensations for Clearance (e.g., Drop Foot):</span>
+                    <ul className="list-disc list-inside ml-6 text-sm text-gray-400">
+                        <li>Circumduction: Swinging leg out.</li>
+                        <li>Hip Hiking: Lifting pelvis.</li>
+                        <li>Vaulting: Rising on toe of stance leg.</li>
+                    </ul>
+                </ul>
+                
+            </div>
+        )
+    }
+}
+
+
+// --- Component and Class Constants ---
+
+// Common class constants for reusable styling
+const CARD_BASE_CLASSES = "p-6 rounded-2xl shadow-xl transition duration-300 border border-transparent";
+const CARD_HOVER_CLASSES = "hover:-translate-y-1 hover:shadow-2xl"; // Adds the subtle lift effect
+
+// Main App component which acts as the entire application container.
+const App = () => {
+    // State Management (Hooks must be called unconditionally at the top level)
+    const [lastAction, setLastAction] = useState(null);
+    const [appView, setAppView] = useState('dashboard'); 
+    const [selectedSubject, setSelectedSubject] = useState(null);
+    const [mcqSubject, setMcqSubject] = useState(null);
+    
+    // Quiz specific states
+    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+    const [quizAnswers, setQuizAnswers] = useState({});
+    const [showAnswer, setShowAnswer] = useState(false);
+    const [isQuizFinished, setIsQuizFinished] = useState(false);
+    
+    // State for Topic Selection View
+    const [activeTopic, setActiveTopic] = useState(null); 
+    const [activeMcqSection, setActiveMcqSection] = useState(null); 
+
+    // --- Handlers ---
+
+    const handleCardClick = (title) => {
+        setLastAction(title);
+        console.log(`Action: ${title} clicked!`);
+    };
+
+    // Handler to switch to the topic exploration view (the new 'Key Points' function)
+    const handleTopicSelection = (subject) => {
+        setSelectedSubject(subject);
+        setAppView('topics');
+        // Automatically select the first topic when entering a subject view, or null if empty
+        setActiveTopic(subjectKeywords[subject]?.[0] || null); 
+        setLastAction(`Subject: ${subject} selected for Key Points`);
+    };
+    
+    // Launches FULL TEST directly, bypassing section selection.
+    const handleMcqStart = (subject) => {
+        if (!mcqData[subject] || mcqData[subject].length === 0) {
+            setLastAction(`MCQ data for ${subject} is not yet available.`);
+            return;
+        }
+
+        // Directly start the quiz for the entire subject (activeMcqSection = null)
+        setMcqSubject(subject);
+        setCurrentQuestionIndex(0);
+        setQuizAnswers({});
+        setShowAnswer(false);
+        setIsQuizFinished(false);
+        setActiveMcqSection(null); // Full test mode
+        setAppView('quiz'); 
+        setLastAction(`Starting full MCQ Test for: ${subject}`);
+    };
+    
+
+    const handleAnswerSelection = (questionId, selectedOption) => {
+        if (isQuizFinished || showAnswer) return; 
+        setQuizAnswers(prev => ({
+            ...prev,
+            [questionId]: selectedOption,
+        }));
+        setShowAnswer(true);
+    };
+
+    const handleNextQuestion = () => {
+        setShowAnswer(false);
+        if (currentQuestionIndex < allQuestions.length - 1) {
+            setCurrentQuestionIndex(prev => prev + 1);
+        } else {
+            setIsQuizFinished(true);
+            setLastAction(`Quiz finished for ${mcqSubject}! Calculating results.`);
+        }
+    };
+    
+    // Helper function to combine all questions for the active subject (Full Test Mode)
+    const getFilteredQuestions = () => {
+        if (!mcqSubject || !mcqData[mcqSubject]) return [];
+        const allSections = mcqData[mcqSubject];
+        return allSections.flatMap(section => section.questions);
+    };
+
+    const allQuestions = getFilteredQuestions();
+
+    // --- Reusable Components ---
+
+    const ActionCard = ({ title, description, iconPath, bgColor, hoverBorderColor, onClickHandler }) => (
+        <button
+            className={`
+                ${CARD_BASE_CLASSES} ${CARD_HOVER_CLASSES} ${bgColor} w-full flex flex-col items-start text-left 
+                hover:border-${hoverBorderColor}
+                focus:outline-none focus:ring-2 focus:ring-${hoverBorderColor}
+            `}
+            onClick={onClickHandler}
+        >
+            <svg className={`w-10 h-10 mb-3 text-${hoverBorderColor}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={iconPath}></path>
+            </svg>
+            <h3 className="text-white text-xl font-bold">{title}</h3>
+            <p className={`text-${hoverBorderColor}/80 text-sm mt-1`}>{description}</p>
+        </button>
+    );
+
+    const MCQSubjectSelector = () => (
+        <div className={`${CARD_BASE_CLASSES} bg-purple-900/40 flex flex-col items-start p-4`}>
+            <div className="flex items-center text-purple-300 mb-4">
+                <svg className="w-8 h-8 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4M7.879 16.517A7.5 7.5 0 0112 15a7.5 7.5 0 014.121 1.517M12 20a8 8 0 100-16 8 8 0 000 16z"></path>
+                </svg>
+                <h3 className="text-white text-xl font-bold">MCQ Test (Full Subject)</h3>
+            </div>
+            <div className="space-y-3 w-full">
+                {SUBJECT_ORDER.map((subject) => (
+                    <button
+                        key={subject}
+                        onClick={() => handleMcqStart(subject)} 
+                        className="w-full text-left px-3 py-2 text-sm font-semibold rounded-lg text-white 
+                                   bg-purple-600 hover:bg-purple-700 transition duration-150 shadow-md"
+                    >
+                        {subject}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+
+    // NEW: Component for the "Key Points" subject selector button
+    const KeyPointsSelector = () => (
+        <div className={`${CARD_BASE_CLASSES} bg-blue-900/40 flex flex-col items-start p-4`}>
+            <div className="flex items-center text-blue-300 mb-4">
+                <svg className="w-8 h-8 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332.477-4.5 1.253"></path>
+                </svg>
+                <h3 className="text-white text-xl font-bold">Key Points / Topics</h3>
+            </div>
+            <div className="space-y-3 w-full">
+                {SUBJECT_ORDER.map((subject) => (
+                    <button
+                        key={subject}
+                        onClick={() => handleTopicSelection(subject)} // Launches the 'topics' view
+                        className="w-full text-left px-3 py-2 text-sm font-semibold rounded-lg text-white 
+                                   bg-blue-600 hover:bg-blue-700 transition duration-150 shadow-md"
+                    >
+                        {subject}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+
+    // --- RENDER VIEWS ---
+
+    const renderDashboard = () => (
+        <>
+            {/* 1. KEY POINTS / TOPIC EXPLORATION SECTION (New Layout) */}
+            <section className="mb-8">
+                <h2 className="text-2xl font-bold text-blue-400 mb-6 hidden md:block">Select Action Type</h2>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    {/* KEY POINTS Selector (NEW) */}
+                    <KeyPointsSelector />
+                    
+                    {/* MCQ Subject Selector */}
+                    <MCQSubjectSelector />
+
+                    {/* Case Study Card */}
+                    <ActionCard
+                        title="Case Study"
+                        description="Deep dive into complex, real-world scenarios."
+                        iconPath="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                        bgColor="bg-gradient-to-br from-yellow-700/70 to-yellow-800/50"
+                        hoverBorderColor="yellow-400"
+                        onClickHandler={() => handleCardClick("Case Study")}
+                    />
+                </div>
+            </section>
+
+            {/* 2. Quick Stats & Challenge (Retained layout from old structure) */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                
+                {/* Challenge Friend Section (Now full width on mobile/tablet/desktop) */}
+                <button 
+                    className={`${CARD_BASE_CLASSES} ${CARD_HOVER_CLASSES} bg-gradient-to-r from-red-600 to-pink-700 w-full flex items-center justify-between text-white hover:border-pink-300 col-span-full md:col-span-2`}
+                    onClick={() => handleCardClick("Challenge a Friend")}
+                >
+                    <div className="flex items-center">
+                        <svg className="w-10 h-10 mr-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20v-2c0-.656-.126-1.283-.356-1.857M9 20H4v-2a3 3 0 015-1.857M9 20v-2c0-.656.126-1.283.356-1.857m10.027-1.464A6.746 6.746 0 0012 9a6.746 6.746 0 00-6.757 1.464M12 20a9 9 0 100-18 9 9 0 000 18z"></path>
+                        </svg>
+                        <div>
+                            <h3 className="text-2xl font-extrabold">Challenge a Friend</h3>
+                            <p className="text-red-200 text-sm">Initiate a real-time, head-to-head competition for points.</p>
+                        </div>
+                    </div>
+                    <span className="text-3xl font-bold transition-transform group-hover:translate-x-1">&rarr;</span>
+                </button>
+                
+                {/* Quick Stats (Now occupies the last column on desktop, or stacks after Challenge on mobile) */}
+                 <div className={`${CARD_BASE_CLASSES} bg-gray-700/50 flex flex-col items-start justify-center`}>
+                    <h3 className="text-white text-lg font-bold">Quick Stats</h3>
+                    <p className="text-gray-400 text-sm mt-1">Success Rate: <span className="text-green-400 font-semibold">85%</span></p>
+                    <p className="text-gray-400 text-sm">Tests Completed: <span className="text-blue-400 font-semibold">124</span></p>
+                </div>
+            </div>
+        </>
+    );
+
+    const renderSubjectTopics = () => {
+        // Determine which notes to display
+        // The notes structure uses the full keyword string as the key
+        const notesToDisplay = subjectNotes[selectedSubject] ? subjectNotes[selectedSubject][activeTopic] : null;
+
+        // Helper to handle topic click and set the active topic for note display
+        const handleTopicButtonClick = (keyword) => {
+            if (keyword === activeTopic) {
+                // Toggle off if already selected
+                setActiveTopic(null);
+            } else {
+                setActiveTopic(keyword);
+            }
+            handleCardClick(`Exploring Topic: ${keyword}`);
+        };
+
+        // Get the cleaned topic title for display
+        const getDisplayTitle = (keyword) => keyword.replace(/Chapter \d+: /, '');
+
+        return (
+            <section className={`${CARD_BASE_CLASSES} bg-gray-800 mb-8 flex flex-col items-start hover:border-blue-500 w-full`}>
+                {/* Back Button and Title */}
+                <div className="flex justify-between items-center w-full pb-4 border-b border-gray-700 mb-6">
+                    <button 
+                        onClick={() => {setAppView('dashboard'); setActiveTopic(null);}} // Reset active topic when going back
+                        className="flex items-center text-gray-400 hover:text-blue-400 transition duration-200"
+                    >
+                        <span className="text-2xl mr-2">&larr;</span>
+                        <span className="font-medium">Back to Dashboard</span>
+                    </button>
+                    <h2 className="text-3xl font-extrabold text-blue-400">{selectedSubject} Topics</h2>
+                </div>
+                
+                <p className="text-gray-400 mb-4 text-sm">
+                    Select a topic below to view key points or start a lesson. (Note: Detailed notes are now available for **The Hip Complex, The Ankle and Foot Complex, The Knee, Posture,** and **Gait** in Biomechanics for this demo.)
+                </p>
+                
+                {/* Dynamic Topic Buttons Container */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full pt-2">
+                    {subjectKeywords[selectedSubject]?.map((keyword, index) => {
+                        const isActive = activeTopic === keyword;
+                        const hasNotes = subjectNotes[selectedSubject] && subjectNotes[selectedSubject][keyword];
+                        
+                        return (
+                            <button
+                                key={index}
+                                onClick={() => handleTopicButtonClick(keyword)}
+                                className={`px-4 py-3 text-base font-medium rounded-lg transition duration-200 text-left w-full
+                                    ${isActive 
+                                        ? 'bg-blue-600 text-white shadow-lg border-2 border-blue-300' 
+                                        : 'bg-gray-700 text-gray-200 hover:bg-blue-600/50 hover:text-white'}
+                                `}
+                            >
+                                {getDisplayTitle(keyword)}
+                                {hasNotes && <span className="ml-2 px-2 py-0.5 text-xs bg-green-600 rounded-full">Notes</span>}
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {/* Display Detailed Notes below the buttons */}
+                {notesToDisplay && (
+                    <div className="w-full mt-10 p-6 bg-gray-700 rounded-lg">
+                        <h3 className="text-2xl font-bold text-blue-300 mb-4">
+                            {getDisplayTitle(activeTopic)} - Key Concepts
+                        </h3>
+                        {notesToDisplay}
+                    </div>
+                )}
+                
+                {/* Placeholder if topic is selected but notes are not available */}
+                {activeTopic && !notesToDisplay && (
+                    <div className="w-full mt-10 p-6 bg-gray-700 rounded-lg text-center">
+                        <p className="text-lg text-yellow-400">
+                            Key concept notes for "{getDisplayTitle(activeTopic)}" are currently being compiled.
+                        </p>
+                        <p className="text-gray-400 mt-2">
+                            Try selecting "Exercise Therapy - Gait" or "Biomechanics - Gait" for an example!
+                        </p>
+                    </div>
+                )}
+            </section>
+        );
+    };
+
+    const renderQuizQuestions = () => {
+        const currentQuestion = allQuestions[currentQuestionIndex];
+        const totalQuestions = allQuestions.length;
+        const selectedAnswer = quizAnswers[currentQuestion?.id];
+        let correctCount = 0;
+        let attemptedCount = 0;
+
+        // Calculate results
+        if (isQuizFinished) {
+            allQuestions.forEach(q => {
+                if (quizAnswers[q.id]) {
+                    attemptedCount++;
+                    if (quizAnswers[q.id] === q.correct) {
+                        correctCount++;
+                    }
+                }
+            });
+        }
+        
+        return (
+            <section className={`${CARD_BASE_CLASSES} bg-gray-800 mb-8 flex flex-col items-start hover:border-blue-500 w-full`}>
+                {/* Header and Progress */}
+                <div className="w-full pb-4 border-b border-purple-700 mb-6">
+                    <div className="flex justify-between items-center">
+                        <button 
+                            onClick={() => setAppView('dashboard')}
+                            className="flex items-center text-gray-400 hover:text-purple-400 transition duration-200"
+                        >
+                            <span className="text-2xl mr-2">&larr;</span>
+                            <span className="font-medium">Back to Dashboard</span>
+                        </button>
+                        <h2 className="text-3xl font-extrabold text-purple-400">{mcqSubject} Quiz</h2>
+                    </div>
+                    
+                    <p className="text-gray-400 mt-4 text-center">
+                        Question <span className="font-bold text-white">{currentQuestionIndex + 1}</span> of <span className="font-bold text-white">{totalQuestions}</span>
+                    </p>
+                </div>
+
+                {isQuizFinished ? (
+                    // Quiz Results Summary
+                    <div className="text-center w-full p-8 bg-purple-900/30 rounded-lg">
+                        <h3 className="text-3xl font-extrabold text-green-400 mb-4">Quiz Finished!</h3>
+                        <p className="text-xl text-white mb-2">You scored: <span className="font-bold text-2xl">{correctCount} / {totalQuestions}</span></p>
+                        <p className="text-purple-200">Attempted: {attemptedCount} | Accuracy: {((correctCount / totalQuestions) * 100).toFixed(1)}%</p>
+                        <button 
+                            onClick={() => setAppView('dashboard')}
+                            className="mt-6 px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition"
+                        >
+                            Return to Dashboard
+                        </button>
+                    </div>
+                ) : (
+                    // Active Question View
+                    currentQuestion && (
+                        <div className="w-full">
+                            <h3 className="text-xl font-semibold text-white mb-4 leading-relaxed">
+                                {currentQuestion.q}
+                            </h3>
+                            
+                            <div className="space-y-3">
+                                {currentQuestion.options.map((option, idx) => {
+                                    const isSelected = selectedAnswer === option;
+                                    const isCorrect = showAnswer && option === currentQuestion.correct;
+                                    const isIncorrect = showAnswer && isSelected && option !== currentQuestion.correct;
+                                    
+                                    let optionClasses = "p-4 rounded-lg cursor-pointer transition duration-150 text-left";
+                                    
+                                    if (isSelected) {
+                                        optionClasses += " border-2 ";
+                                    }
+                                    
+                                    if (showAnswer) {
+                                        if (isCorrect) {
+                                            optionClasses += " bg-green-900/50 border-green-400 text-green-300";
+                                        } else if (isIncorrect) {
+                                            optionClasses += " bg-red-900/50 border-red-400 text-red-300";
+                                        } else {
+                                            // Highlight correct answer even if not selected
+                                            optionClasses += option === currentQuestion.correct 
+                                                ? " bg-green-900/10 border-green-500/20 text-gray-400" 
+                                                : " bg-gray-700 text-gray-300";
+                                        }
+                                    } else {
+                                        optionClasses += isSelected 
+                                            ? " bg-purple-600/50 border-purple-400 text-white" 
+                                            : " bg-gray-700 hover:bg-gray-700/70 text-gray-300";
+                                    }
+
+                                    return (
+                                        <button
+                                            key={idx}
+                                            onClick={() => !showAnswer && handleAnswerSelection(currentQuestion.id, option)}
+                                            className={`w-full ${optionClasses} flex items-center`}
+                                            disabled={showAnswer}
+                                        >
+                                            <span className="font-mono text-sm mr-4 opacity-70">
+                                                {String.fromCharCode(65 + idx)}.
+                                            </span>
+                                            {option}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Navigation and Feedback Buttons */}
+                            <div className="mt-8 flex justify-between">
+                                <button
+                                    onClick={() => setCurrentQuestionIndex(prev => {
+                                        setShowAnswer(false); 
+                                        return Math.max(0, prev - 1);
+                                    })}
+                                    disabled={currentQuestionIndex === 0 || isQuizFinished}
+                                    className="px-6 py-2 bg-gray-600 text-white font-semibold rounded-lg hover:bg-gray-500 transition disabled:opacity-50"
+                                >
+                                    &larr; Previous
+                                </button>
+                                
+                                {showAnswer ? (
+                                    <button
+                                        onClick={handleNextQuestion}
+                                        className="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition"
+                                    >
+                                        {currentQuestionIndex === totalQuestions - 1 ? 'Finish Quiz' : 'Next Question \u2192'}
+                                    </button>
+                                ) : (
+                                    <span className="px-6 py-2 bg-gray-700 text-gray-400 font-semibold rounded-lg cursor-not-allowed">
+                                        Select Answer
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    )
+                )}
+            </section>
+        );
+    };
+
+    // --- Main Render Function ---
+
+    return (
+        // The outer div uses a darker background for the 'body' feel
+        <div className="flex items-start justify-center min-h-screen p-4 md:p-12" style={{ backgroundColor: '#0d1117' /* body background */ }}>
+            <script src="https://cdn.tailwindcss.com"></script>
+            {/* Dashboard Container (The main app card) */}
+            <div className="w-full max-w-5xl p-6 md:p-12 rounded-3xl shadow-3xl" style={{ backgroundColor: '#161b22' /* dashboard-container background */ }}>
+                
+                {/* Top Header: "Dashboard Overview" and "Rank" */}
+                <header className="flex justify-between items-center mb-10 pb-6 border-b border-gray-700/50">
+                    <h1 className="text-4xl font-black text-white">
+                        {appView === 'dashboard' ? 'Physiotherapy Study Hub' : 
+                         appView === 'topics' ? `${selectedSubject} Key Points` : 
+                         `${mcqSubject} MCQ Test`}
+                    </h1>
+                    {/* Rank Display Badge */}
+                    <div className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-extrabold px-5 py-2.5 rounded-full text-lg shadow-lg">
+                        <span className="text-sm font-medium opacity-80 mr-1">Rank</span> #42
+                    </div>
+                </header>
+
+                {/* Conditional View Rendering */}
+                {appView === 'dashboard' ? renderDashboard() : (appView === 'topics' ? renderSubjectTopics() : renderQuizQuestions())}
+                
+                {/* Optional: Displaying last action for feedback */}
+                {lastAction && (
+                    <p className="mt-8 text-center text-sm text-gray-400">
+                        <span className="text-green-400 font-semibold">{lastAction}</span> action registered successfully.
+                    </p>
+                )}
+                
+            </div>
+        </div>
+    );
+};
+
+export default App;
